@@ -1,40 +1,52 @@
 import java.util.Scanner;
 
 /**
- * FactoryRobotHazardAnalyzer UC5 – Refactor Validation into a Separate Method
+ * FactoryRobotHazardAnalyzer UC6 – Custom Exception Handling
  *
- * This use case refactors the hazard calculation and validation logic
- * into a separate method, keeping the main method minimal and clean.
+ * This use case introduces a custom exception (RobotSafetyException)
+ * to handle invalid hazard scenarios in a standardized manner.
  *
  * @author Developer
- * @version 5.0
+ * @version 6.0
  */
 public class FactoryRobotHazardAnalyzer {
 
     /**
-     * Calculates the hazard risk score after validating inputs.
+     * Custom exception class for robot safety violations.
+     */
+    static class RobotSafetyException extends Exception {
+
+        public RobotSafetyException(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * Calculates hazard risk score after validating inputs.
      *
-     * @param armPrecision precision of robot arm
+     * @param armPrecision   precision of robot arm
      * @param workerDensity number of workers nearby
      * @param machineryState state of machinery
      * @return calculated hazard risk score
+     * @throws RobotSafetyException if any input is invalid
      */
     public static double calculateHazardRisk(double armPrecision,
                                              int workerDensity,
-                                             String machineryState) {
+                                             String machineryState)
+            throws RobotSafetyException {
 
-        double machineRiskFactor = 0.0;
+        double machineRiskFactor;
 
         // Validate arm precision
         if (armPrecision < 0.0 || armPrecision > 1.0) {
-            System.out.println("Error: Arm precision must be 0.0-1.0");
-            return -1;
+            throw new RobotSafetyException(
+                    "Error: Arm precision must be 0.0-1.0");
         }
 
         // Validate worker density
         if (workerDensity < 1 || workerDensity > 20) {
-            System.out.println("Error: Worker density must be 1-20");
-            return -1;
+            throw new RobotSafetyException(
+                    "Error: Worker density must be 1-20");
         }
 
         // Validate machinery state
@@ -45,8 +57,8 @@ public class FactoryRobotHazardAnalyzer {
         } else if (machineryState.equals("Critical")) {
             machineRiskFactor = 3.0;
         } else {
-            System.out.println("Error: Unsupported machinery state");
-            return -1;
+            throw new RobotSafetyException(
+                    "Error: Unsupported machinery state");
         }
 
         // Calculate hazard risk
@@ -58,25 +70,28 @@ public class FactoryRobotHazardAnalyzer {
 
         Scanner scanner = new Scanner(System.in);
 
-        // Read inputs
-        System.out.println("Enter Arm Precision (0.0 - 1.0):");
-        double armPrecision = scanner.nextDouble();
+        try {
+            // Read inputs
+            System.out.println("Enter Arm Precision (0.0 - 1.0):");
+            double armPrecision = scanner.nextDouble();
 
-        System.out.println("Enter Worker Density (1 - 20):");
-        int workerDensity = scanner.nextInt();
+            System.out.println("Enter Worker Density (1 - 20):");
+            int workerDensity = scanner.nextInt();
 
-        scanner.nextLine(); // consume newline
+            scanner.nextLine(); // consume newline
 
-        System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
-        String machineryState = scanner.nextLine();
+            System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
+            String machineryState = scanner.nextLine();
 
-        // Call calculation method
-        double risk = calculateHazardRisk(
-                armPrecision, workerDensity, machineryState);
+            // Call calculation method
+            double risk = calculateHazardRisk(
+                    armPrecision, workerDensity, machineryState);
 
-        // Print result if valid
-        if (risk != -1) {
             System.out.println("Robot Hazard Risk Score: " + risk);
+
+        } catch (RobotSafetyException e) {
+            // Exception prints its own message
+            System.out.println(e.getMessage());
         }
 
         scanner.close();
