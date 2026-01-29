@@ -1,15 +1,41 @@
+import java.util.Scanner;
+
 /**
- * FactoryRobotHazardAnalyzer UC1 – Static Hazard Message
+ * FactoryRobotHazardAnalyzer UC2 – Accept Robot Hazard Inputs
  *
- * This application displays a static message indicating
- * the purpose of the Factory Robot Hazard Analyzer system.
+ * This use case accepts hazard-related inputs from the user,
+ * including arm precision, worker density, and machinery state,
+ * and echoes the entered values to the console.
  *
  * @author Developer
- * @version 1.0
+ * @version 2.0
  */
 public class FactoryRobotHazardAnalyzer {
 
     public static void main(String[] args) {
-        System.out.println("Factory Robot Hazard Analyzer");
+
+        Scanner scanner = new Scanner(System.in);
+
+        // Read arm precision
+        System.out.println("Enter Arm Precision:");
+        double armPrecision = scanner.nextDouble();
+
+        // Read worker density
+        System.out.println("Enter Worker Density:");
+        int workerDensity = scanner.nextInt();
+
+        // Consume newline
+        scanner.nextLine();
+
+        // Read machinery state
+        System.out.println("Enter Machinery State:");
+        String machineryState = scanner.nextLine();
+
+        // Echo inputs
+        System.out.println("Arm Precision: " + armPrecision);
+        System.out.println("Worker Density: " + workerDensity);
+        System.out.println("Machinery State: " + machineryState);
+
+        scanner.close();
     }
 }
