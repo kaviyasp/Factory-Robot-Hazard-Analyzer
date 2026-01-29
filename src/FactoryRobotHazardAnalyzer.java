@@ -1,18 +1,20 @@
 import java.util.Scanner;
 
 /**
- * FactoryRobotHazardAnalyzer UC6 – Custom Exception Handling
+ * FactoryRobotHazardAnalyzer UC7 – Machinery State Risk Mapping
  *
- * This use case introduces a custom exception (RobotSafetyException)
- * to handle invalid hazard scenarios in a standardized manner.
+ * This use case refactors machinery state handling by mapping
+ * each supported state to a predefined risk factor using
+ * structured logic. Unsupported states are handled using
+ * a custom exception.
  *
  * @author Developer
- * @version 6.0
+ * @version 7.0
  */
 public class FactoryRobotHazardAnalyzer {
 
     /**
-     * Custom exception class for robot safety violations.
+     * Custom exception for robot safety violations.
      */
     static class RobotSafetyException extends Exception {
 
@@ -22,9 +24,31 @@ public class FactoryRobotHazardAnalyzer {
     }
 
     /**
+     * Returns the risk factor for a given machinery state.
+     *
+     * @param machineryState the state of the machinery
+     * @return corresponding risk factor
+     * @throws RobotSafetyException if state is unsupported
+     */
+    public static double getMachineryRiskFactor(String machineryState)
+            throws RobotSafetyException {
+
+        if (machineryState.equals("Worn")) {
+            return 1.3;
+        } else if (machineryState.equals("Faulty")) {
+            return 2.0;
+        } else if (machineryState.equals("Critical")) {
+            return 3.0;
+        } else {
+            throw new RobotSafetyException(
+                    "Error: Unsupported machinery state");
+        }
+    }
+
+    /**
      * Calculates hazard risk score after validating inputs.
      *
-     * @param armPrecision   precision of robot arm
+     * @param armPrecision precision of robot arm
      * @param workerDensity number of workers nearby
      * @param machineryState state of machinery
      * @return calculated hazard risk score
@@ -34,8 +58,6 @@ public class FactoryRobotHazardAnalyzer {
                                              int workerDensity,
                                              String machineryState)
             throws RobotSafetyException {
-
-        double machineRiskFactor;
 
         // Validate arm precision
         if (armPrecision < 0.0 || armPrecision > 1.0) {
@@ -49,17 +71,9 @@ public class FactoryRobotHazardAnalyzer {
                     "Error: Worker density must be 1-20");
         }
 
-        // Validate machinery state
-        if (machineryState.equals("Worn")) {
-            machineRiskFactor = 1.3;
-        } else if (machineryState.equals("Faulty")) {
-            machineRiskFactor = 2.0;
-        } else if (machineryState.equals("Critical")) {
-            machineRiskFactor = 3.0;
-        } else {
-            throw new RobotSafetyException(
-                    "Error: Unsupported machinery state");
-        }
+        // Get machinery risk factor using structured mapping
+        double machineRiskFactor =
+                getMachineryRiskFactor(machineryState);
 
         // Calculate hazard risk
         return ((1.0 - armPrecision) * 15.0) +
@@ -83,7 +97,7 @@ public class FactoryRobotHazardAnalyzer {
             System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
             String machineryState = scanner.nextLine();
 
-            // Call calculation method
+            // Calculate and display hazard risk
             double risk = calculateHazardRisk(
                     armPrecision, workerDensity, machineryState);
 
