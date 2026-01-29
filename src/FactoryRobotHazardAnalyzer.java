@@ -1,16 +1,58 @@
 import java.util.Scanner;
 
 /**
- * FactoryRobotHazardAnalyzer UC4 – Input Validation Using Conditional Logic
+ * FactoryRobotHazardAnalyzer UC5 – Refactor Validation into a Separate Method
  *
- * This use case introduces validation for robot hazard inputs
- * using if-else conditions. If inputs are invalid, appropriate
- * error messages are displayed. If valid, hazard risk is calculated.
+ * This use case refactors the hazard calculation and validation logic
+ * into a separate method, keeping the main method minimal and clean.
  *
  * @author Developer
- * @version 4.0
+ * @version 5.0
  */
 public class FactoryRobotHazardAnalyzer {
+
+    /**
+     * Calculates the hazard risk score after validating inputs.
+     *
+     * @param armPrecision precision of robot arm
+     * @param workerDensity number of workers nearby
+     * @param machineryState state of machinery
+     * @return calculated hazard risk score
+     */
+    public static double calculateHazardRisk(double armPrecision,
+                                             int workerDensity,
+                                             String machineryState) {
+
+        double machineRiskFactor = 0.0;
+
+        // Validate arm precision
+        if (armPrecision < 0.0 || armPrecision > 1.0) {
+            System.out.println("Error: Arm precision must be 0.0-1.0");
+            return -1;
+        }
+
+        // Validate worker density
+        if (workerDensity < 1 || workerDensity > 20) {
+            System.out.println("Error: Worker density must be 1-20");
+            return -1;
+        }
+
+        // Validate machinery state
+        if (machineryState.equals("Worn")) {
+            machineRiskFactor = 1.3;
+        } else if (machineryState.equals("Faulty")) {
+            machineRiskFactor = 2.0;
+        } else if (machineryState.equals("Critical")) {
+            machineRiskFactor = 3.0;
+        } else {
+            System.out.println("Error: Unsupported machinery state");
+            return -1;
+        }
+
+        // Calculate hazard risk
+        return ((1.0 - armPrecision) * 15.0) +
+                (workerDensity * machineRiskFactor);
+    }
 
     public static void main(String[] args) {
 
@@ -28,40 +70,13 @@ public class FactoryRobotHazardAnalyzer {
         System.out.println("Enter Machinery State (Worn/Faulty/Critical):");
         String machineryState = scanner.nextLine();
 
-        boolean isValid = true;
-        double machineRiskFactor = 0.0;
+        // Call calculation method
+        double risk = calculateHazardRisk(
+                armPrecision, workerDensity, machineryState);
 
-        // Validate arm precision
-        if (armPrecision < 0.0 || armPrecision > 1.0) {
-            System.out.println("Error: Arm precision must be 0.0-1.0");
-            isValid = false;
-        }
-
-        // Validate worker density
-        if (workerDensity < 1 || workerDensity > 20) {
-            System.out.println("Error: Worker density must be 1-20");
-            isValid = false;
-        }
-
-        // Validate machinery state
-        if (machineryState.equals("Worn")) {
-            machineRiskFactor = 1.3;
-        } else if (machineryState.equals("Faulty")) {
-            machineRiskFactor = 2.0;
-        } else if (machineryState.equals("Critical")) {
-            machineRiskFactor = 3.0;
-        } else {
-            System.out.println("Error: Unsupported machinery state");
-            isValid = false;
-        }
-
-        // Calculate hazard risk only if all inputs are valid
-        if (isValid) {
-            double hazardRisk =
-                    ((1.0 - armPrecision) * 15.0) +
-                            (workerDensity * machineRiskFactor);
-
-            System.out.println("Robot Hazard Risk Score: " + hazardRisk);
+        // Print result if valid
+        if (risk != -1) {
+            System.out.println("Robot Hazard Risk Score: " + risk);
         }
 
         scanner.close();
