@@ -1,14 +1,14 @@
 import java.util.Scanner;
 
 /**
- * FactoryRobotHazardAnalyzer UC2 – Accept Robot Hazard Inputs
+ * FactoryRobotHazardAnalyzer UC3 – Calculate Hazard Risk Score (No Validation)
  *
- * This use case accepts hazard-related inputs from the user,
- * including arm precision, worker density, and machinery state,
- * and echoes the entered values to the console.
+ * This use case calculates and displays the hazard risk score
+ * based on arm precision, worker density, and machinery state.
+ * Inputs are assumed to be valid.
  *
  * @author Developer
- * @version 2.0
+ * @version 3.0
  */
 public class FactoryRobotHazardAnalyzer {
 
@@ -16,25 +16,36 @@ public class FactoryRobotHazardAnalyzer {
 
         Scanner scanner = new Scanner(System.in);
 
-        // Read arm precision
+        // Read inputs
         System.out.println("Enter Arm Precision:");
         double armPrecision = scanner.nextDouble();
 
-        // Read worker density
         System.out.println("Enter Worker Density:");
         int workerDensity = scanner.nextInt();
 
-        // Consume newline
-        scanner.nextLine();
+        scanner.nextLine(); // consume newline
 
-        // Read machinery state
         System.out.println("Enter Machinery State:");
         String machineryState = scanner.nextLine();
 
-        // Echo inputs
-        System.out.println("Arm Precision: " + armPrecision);
-        System.out.println("Worker Density: " + workerDensity);
-        System.out.println("Machinery State: " + machineryState);
+        // Determine machine risk factor
+        double machineRiskFactor = 0.0;
+
+        if (machineryState.equals("Worn")) {
+            machineRiskFactor = 1.3;
+        } else if (machineryState.equals("Faulty")) {
+            machineRiskFactor = 2.0;
+        } else if (machineryState.equals("Critical")) {
+            machineRiskFactor = 3.0;
+        }
+
+        // Calculate hazard risk score
+        double hazardRisk =
+                ((1.0 - armPrecision) * 15.0) +
+                        (workerDensity * machineRiskFactor);
+
+        // Display result
+        System.out.println("Robot Hazard Risk Score: " + hazardRisk);
 
         scanner.close();
     }
